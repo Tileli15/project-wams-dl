@@ -1,0 +1,236 @@
+{% extends "base_doctor.html" %}
+{% load static %}
+
+{% block title %}Nouveau Rendez-vous{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'appointments/appointments_list_doctor.css' %}">
+<style>
+  .form-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+  }
+
+  .form-modal {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 32px;
+    width: 100%;
+    max-width: 520px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+    position: relative;
+  }
+
+  .form-modal-header {
+    margin-bottom: 24px;
+  }
+
+  .form-modal-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #111827;
+    margin: 0 0 4px 0;
+  }
+
+  .form-modal-subtitle {
+    font-size: 14px;
+    color: #6b7280;
+    margin: 0;
+  }
+
+  .form-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #6b7280;
+    font-size: 20px;
+    line-height: 1;
+    padding: 4px;
+  }
+
+  .form-close:hover {
+    color: #111827;
+  }
+
+  .form-group {
+    margin-bottom: 18px;
+  }
+
+  .form-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 6px;
+  }
+
+  .form-control {
+    width: 100%;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 14px;
+    color: #111827;
+    background: #ffffff;
+    outline: none;
+    transition: border-color 0.15s;
+    box-sizing: border-box;
+  }
+
+  .form-control:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  }
+
+  .form-row {
+    display: flex;
+    gap: 14px;
+  }
+
+  .form-row .form-group {
+    flex: 1;
+  }
+
+  .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 28px;
+  }
+
+  .btn-cancel {
+    background: none;
+    border: none;
+    font-size: 14px;
+    font-weight: 600;
+    color: #6b7280;
+    padding: 10px 20px;
+    cursor: pointer;
+    border-radius: 9999px;
+    transition: background-color 0.15s;
+  }
+
+  .btn-cancel:hover {
+    background-color: #f3f4f6;
+  }
+
+  .btn-confirm {
+    background-color: #2563eb;
+    color: #ffffff;
+    border: none;
+    border-radius: 9999px;
+    padding: 10px 24px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(37, 99, 235, 0.3);
+    transition: background-color 0.2s;
+  }
+
+  .btn-confirm:hover {
+    background-color: #1d4ed8;
+  }
+
+  .errorlist {
+    color: #b91c1c;
+    font-size: 12px;
+    margin: 4px 0 0 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="form-overlay">
+  <div class="form-modal">
+
+    <!-- Close button -->
+    <a href="{% url 'appointments:list' %}" class="form-close" title="Fermer">✕</a>
+
+    <!-- Header -->
+    <div class="form-modal-header">
+      <h2 class="form-modal-title">Nouveau Rendez-vous</h2>
+      <p class="form-modal-subtitle">Programmez une nouvelle consultation.</p>
+    </div>
+
+    <!-- Form -->
+    <form method="post">
+      {% csrf_token %}
+
+      <!-- Patient -->
+      <div class="form-group">
+        <label class="form-label">Patient</label>
+        <select name="patient" class="form-control">
+          <option value="">Sélectionner un patient...</option>
+          {% for patient in form.patient.field.queryset %}
+            <option value="{{ patient.pk }}"
+              {% if form.patient.value == patient.pk|stringformat:"s" %}selected{% endif %}>
+              {{ patient }}
+            </option>
+          {% endfor %}
+        </select>
+        {{ form.patient.errors }}
+      </div>
+
+      <!-- Médecin -->
+      <div class="form-group">
+        <label class="form-label">Médecin</label>
+        <select name="doctor" class="form-control">
+          <option value="">Sélectionner un médecin...</option>
+          {% for doctor in form.doctor.field.queryset %}
+            <option value="{{ doctor.pk }}"
+              {% if form.doctor.value == doctor.pk|stringformat:"s" %}selected{% endif %}>
+              {{ doctor.get_full_name|default:doctor.username }}
+            </option>
+          {% endfor %}
+        </select>
+        {{ form.doctor.errors }}
+      </div>
+
+      <!-- Date & Heure -->
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Date</label>
+          <input type="date" name="date" class="form-control"
+                 value="{{ form.date.value|default:'' }}">
+          {{ form.date.errors }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Heure</label>
+          <input type="time" name="time" class="form-control"
+                 value="{{ form.time.value|default:'' }}">
+          {{ form.time.errors }}
+        </div>
+      </div>
+
+      <!-- Motif -->
+      <div class="form-group">
+        <label class="form-label">Motif de consultation</label>
+        <input type="text" name="reason" class="form-control"
+               placeholder="Ex: Suivi annuel, Douleurs..."
+               value="{{ form.reason.value|default:'' }}">
+        {{ form.reason.errors }}
+      </div>
+
+      <!-- Actions -->
+      <div class="form-actions">
+        <a href="{% url 'appointments:list' %}" class="btn-cancel">Annuler</a>
+        <button type="submit" class="btn-confirm">Confirmer le rendez-vous</button>
+      </div>
+
+    </form>
+
+  </div>
+</div>
+
+{% endblock %}

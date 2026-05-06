@@ -1,0 +1,24 @@
+<div class="card mb-2">
+  <div class="card-body">
+    <div class="d-flex justify-content-between">
+      <div>
+        <h6 class="mb-1">{{ record.title }}</h6>
+        <small class="text-muted">
+          {{ record.date|date:"d/m/Y H:i" }}
+        </small>
+        {% if record.description %}
+          <p class="mt-2 mb-0">{{ record.description }}</p>
+        {% endif %}
+        {% if record.attachment %}
+          <div class="mt-1">
+            <a href="{{ record.attachment.url }}"
+               target="_blank"
+               class="btn btn-link btn-sm p-0">
+              Voir le fichier
+            </a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>

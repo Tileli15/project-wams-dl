@@ -1,0 +1,40 @@
+{% extends "base_doctor.html" %}
+
+
+{% block content %}
+<div style="min-height: calc(100vh - 80px); display:flex; align-items:center; justify-content:center;">
+    <div style="background:#ffffff; border-radius:18px; padding:32px 40px; 
+                box-shadow:0 18px 45px rgba(15,23,42,0.09); text-align:center; max-width:460px; width:100%;">
+        <h1 style="font-size:24px; font-weight:700; margin-bottom:8px;">Support MedPro</h1>
+        <p style="color:#6B7280; font-size:14px; margin-bottom:24px;">
+            Pour toute question ou problème technique, contactez notre équipe de support.
+        </p>
+
+        <div style="font-size:15px; line-height:1.8; margin-bottom:18px;">
+            <div>
+                <strong>Email :</strong>
+                <a href="mailto:support@medpro.com" 
+                   style="color:#2563EB; text-decoration:none; margin-left:4px;">
+                    support@medpro.com
+                </a>
+            </div>
+            <div>
+                <strong>Téléphone :</strong>
+                <a href="tel:+213500000000" 
+                   style="color:#2563EB; text-decoration:none; margin-left:4px;">
+                    +213 5 00 00 00 00
+                </a>
+            </div>
+            <div>
+                <strong>Adresse :</strong> Alger, Algérie
+            </div>
+        </div>
+
+        <hr style="border:none; border-top:1px solid #E5E7EB; margin:18px 0;">
+
+        <div style="font-size:12px; color:#9CA3AF;">
+            Développé par <span style="font-weight:600; color:#4B5563;">Baloul Thileli</span>
+        </div>
+    </div>
+</div>
+{% endblock %}

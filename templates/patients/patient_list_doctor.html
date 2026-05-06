@@ -1,0 +1,116 @@
+{% extends "base_doctor.html" %}
+{% load static %}
+
+{% block title %}Base Patients{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'medpro/css/patients_list.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<style>
+  .patient-card-wrapper {
+    position: relative;
+  }
+
+  .delete-form {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 10;
+    margin: 0;
+    padding: 0;
+    line-height: 0;
+  }
+
+  .btn-delete-patient {
+    background: white;
+    border: 1.5px solid #d1d5db;
+    border-radius: 8px;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #9ca3af;
+    padding: 0;
+    transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+  }
+
+  .btn-delete-patient:hover {
+    border-color: #ef4444;
+    color: #ef4444;
+    background: #fef2f2;
+  }
+</style>
+
+<div class="page-header-row">
+    <div class="page-header">
+        <h1>Base Patients</h1>
+        <p>Gérez les informations et dossiers de vos patients.</p>
+    </div>
+    <a href="{% url 'patients:create' %}" class="btn-new-patient">+ Nouveau Patient</a>
+</div>
+
+<div class="patients-wrapper">
+    <form method="get" class="search-bar">
+        <span>🔍</span>
+        <input type="text"
+               name="q"
+               placeholder="Rechercher par nom..."
+               value="{{ q }}">
+    </form>
+
+    <div class="patients-grid">
+        {% for patient in patients %}
+            <div class="patient-card-wrapper">
+
+                <!-- زر الحذف - ظاهر دائماً -->
+                <form method="POST"
+                      action="{% url 'patients:delete' patient.pk %}"
+                      class="delete-form"
+                      onsubmit="return confirm('Supprimer {{ patient.first_name }} {{ patient.last_name }} définitivement ?')">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-delete-patient" title="Supprimer ce patient">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                             stroke="currentColor" stroke-width="2.5"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3 6 5 6 21 6"/>
+                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                            <path d="M10 11v6"/>
+                            <path d="M14 11v6"/>
+                            <path d="M9 6V4h6v2"/>
+                        </svg>
+                    </button>
+                </form>
+
+                <a href="{% url 'patients:detail' patient.pk %}" class="patient-card">
+                    <div class="avatar">
+                        {% if patient.photo %}
+                            <img src="{{ patient.photo.url }}" alt="{{ patient.first_name }}">
+                        {% else %}
+                            <span>{{ patient.first_name|first }}{{ patient.last_name|first }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="info">
+                        <h2>{{ patient.first_name }} {{ patient.last_name }}</h2>
+                        <p>Né(e) le {{ patient.date_of_birth }}</p>
+                        {% if patient.phone %}
+                            <p>📞 {{ patient.phone }}</p>
+                        {% endif %}
+                        {% if patient.blood_group %}
+                            <p>🩸 Groupe sanguin: {{ patient.blood_group }}</p>
+                        {% endif %}
+                    </div>
+                </a>
+
+            </div>
+        {% empty %}
+            <p>Aucun patient pour le moment.</p>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

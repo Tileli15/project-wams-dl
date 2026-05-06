@@ -1,0 +1,83 @@
+{% extends "base_doctor.html" %}
+{% load static %}
+
+{% block title %}Nouveau patient{% endblock %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{% static 'medpro/css/patient_edit.css' %}">
+
+<div class="edit-root">
+    <div class="edit-overlay"></div>
+
+    <div class="edit-modal">
+        <!-- الهيدر -->
+        <div class="edit-modal-header">
+            <div>
+                <h1>Nouveau Patient</h1>
+                <p>Ajouter un nouveau patient dans votre base.</p>
+            </div>
+            <a href="{% url 'patients:list' %}" class="edit-close">&times;</a>
+        </div>
+
+        <!-- الفورم -->
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="edit-modal-body">
+                {{ form.non_field_errors }}
+
+                <div class="form-row">
+                    <div class="field">
+                        <label>Prénom *</label>
+                        {{ form.first_name }}
+                    </div>
+                    <div class="field">
+                        <label>Nom *</label>
+                        {{ form.last_name }}
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="field">
+                        <label>Date de naissance</label>
+                        {{ form.date_of_birth }}
+                    </div>
+                    <div class="field">
+                        <label>Genre</label>
+                        {{ form.gender }}
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="field">
+                        <label>Téléphone</label>
+                        {{ form.phone }}
+                    </div>
+                    <div class="field">
+                        <label>Groupe sanguin</label>
+                        {{ form.blood_group }}
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="field full">
+                        <label>Email</label>
+                        {{ form.email }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- الفوتر -->
+            <div class="edit-modal-footer">
+                <a href="{% url 'patients:list' %}" class="btn-outline">
+                    Annuler
+                </a>
+                <button type="submit" class="btn-primary">
+                    Enregistrer
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

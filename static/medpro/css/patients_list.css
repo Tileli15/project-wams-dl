@@ -1,0 +1,174 @@
+/* صفحة Base Patients فقط */
+
+.page-header {
+    margin-bottom: 18px;
+}
+
+.page-header h1 {
+    font-size: 26px;
+    margin: 0 0 4px;
+}
+
+.page-header p {
+    margin: 0;
+    color: #6b7280;
+}
+
+/* الكرت الكبير الذي يحتوي على البحث + الكروت */
+.patients-wrapper {
+    background: #ffffff;
+    border-radius: 24px;
+    border: 1px solid #e5e7eb;
+    padding: 18px 22px 22px;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.05);
+}
+
+/* حقل البحث */
+.search-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    border: 1px solid #e5e7eb;
+    background: #f9fafb;
+    margin-bottom: 18px;
+    font-size: 14px;
+    color: #9ca3af;
+}
+
+.search-bar input {
+    border: none;
+    outline: none;
+    flex: 1;
+    background: transparent;
+    font-size: 14px;
+}
+
+/* شبكة كروت المرضى */
+.patients-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+}
+
+/* كرت مريض واحد */
+.patient-card {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 16px 18px;
+    border-radius: 20px;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.04);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.patient-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+    border-color: #c7d2fe;
+    background: #ffffff;
+}
+
+/* Avatar */
+.patient-card .avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 999px;
+    background: radial-gradient(circle at top left, #eff6ff 0%, #dbeafe 40%, #bfdbfe 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 18px;
+    color: #1d4ed8;
+    overflow: hidden;
+}
+
+.patient-card .avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* معلومات المريض في الكرت */
+.patient-card .info h2 {
+    margin: 0 0 4px;
+    font-size: 15px;
+}
+
+.patient-card .info p {
+    margin: 0;
+    font-size: 13px;
+    color: #6b7280;
+}
+
+/* زر Nouveau patient */
+.btn-new-patient {
+    padding: 10px 20px;
+    border-radius: 999px;
+    background: #2563eb;
+    color: #ffffff;
+    font-size: 14px;
+    border: none;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 12px 30px rgba(37, 99, 235, 0.35);
+}
+
+.btn-new-patient:hover {
+    background: #1d4ed8;
+}
+
+/* رأس الصفحة + زر على اليمين */
+.page-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+/* Wrapper للبطاقة مع زر الحذف */
+.patient-card-wrapper {
+    position: relative;
+}
+
+/* زر الحذف */
+.btn-delete-patient {
+    background: white;
+    border: 1.5px solid #ef4444;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #ef4444;
+    opacity: 0;                    /* مخفي بالافتراضي */
+    transition: opacity 0.2s ease;
+}
+
+/* ===== إضافة لملف patients_list.css ===== */
+
+/* Wrapper للبطاقة */
+.patient-card-wrapper {
+    position: relative;
+}
+
+/* الـ form الخاص بزر الحذف */
+.delete-form {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 10;
+    margin: 0;
+    padding: 0;
+    line-height: 0;
+}

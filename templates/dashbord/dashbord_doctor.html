@@ -1,0 +1,90 @@
+{% extends "base_doctor.html" %}
+{% load static %}
+
+{% block title %}Tableau de bord{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h1>Bonjour, Dr. {{ doctor_name }}</h1>
+        <p>Voici le résumé de votre journée du {{ today }}</p>
+    </div>
+    <a href="{% url 'dashboard:edit_account' %}"
+       style="display:inline-flex; align-items:center; gap:6px;
+              padding:9px 18px; border-radius:999px; border:1.5px solid #e5e7eb;
+              background:white; color:#374151; font-size:13px; font-weight:600;
+              text-decoration:none; transition:all 0.15s;
+              box-shadow:0 1px 4px rgba(0,0,0,0.06);">
+        ⚙️ Mon compte
+    </a>
+</div>
+
+<link rel="stylesheet" href="{% static 'dashboard/css/dashboard_doctor.css' %}">
+
+<div class="dashboard-grid">
+
+    <div class="stats-cards">
+        <div class="stat-card">
+            <div class="stat-label">Rendez-vous ajd</div>
+            <div class="stat-value">{{ appointments_today }}</div>
+            <div class="stat-icon blue">📅</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Consultations terminées</div>
+            <div class="stat-value">{{ consultations_done }}</div>
+            <div class="stat-icon green">✅</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Total Patients</div>
+            <div class="stat-value">{{ total_patients }}</div>
+            <div class="stat-icon purple">👥</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-label">Taux d'activité</div>
+            <div class="stat-value">{{ activity_rate }}%</div>
+            <div class="stat-icon yellow">📈</div>
+        </div>
+    </div>
+
+    <div class="main-panel">
+        <div class="panel-header">
+            <h2>Prochains Rendez-vous</h2>
+            <a href="{% url 'appointments:list' %}" class="panel-link">Voir tout →</a>
+        </div>
+
+        {% if next_appointments %}
+            <ul class="appointments-list">
+                {% for rdv in next_appointments %}
+                    <li class="appointment-item">
+                        <div class="left">
+                            <div class="date">{{ rdv.date }} - {{ rdv.time|time:"H:i" }}</div>
+                            <div class="patient">{{ rdv.patient.first_name }} {{ rdv.patient.last_name }}</div>
+                        </div>
+                        <div class="right">
+                            <span class="badge">{{ rdv.status }}</span>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="empty-state">
+                <div class="icon">🗓️</div>
+                <div class="title">Aucun rendez-vous</div>
+                <div class="subtitle">Vous n'avez pas de consultations prévues aujourd'hui.</div>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="help-panel">
+        <h2>Besoin d'aide ?</h2>
+        <p>Notre équipe de support est disponible 24/7 pour vous assister.</p>
+        <a href="{% url 'contact_support' %}" class="btn-support">Contacter le support</a>
+    </div>
+
+</div>
+
+{% endblock %}

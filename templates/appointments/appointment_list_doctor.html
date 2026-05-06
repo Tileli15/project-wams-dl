@@ -1,0 +1,154 @@
+{% extends "base_doctor.html" %}
+{% load static %}
+
+{% block title %}Rendez-vous{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'appointments/appointments_list_doctor.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Rendez-vous</h1>
+    <p class="page-subtitle">Gérez le planning et les consultations.</p>
+  </div>
+
+  <a href="{% url 'appointments:create' %}" class="btn-primary">
+    + Nouveau Rendez-vous
+  </a>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div class="filters-left">
+
+      <button class="filter-btn" type="button" onclick="window.location.href='?'">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round"
+             stroke-linejoin="round">
+          <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
+        </svg>
+      </button>
+
+      <form method="get" id="filter-form" style="display:flex; align-items:center; gap:10px;">
+        <input
+          type="date"
+          class="date-input"
+          name="date"
+          value="{{ request.GET.date }}"
+          onchange="document.getElementById('filter-form').submit()"
+        >
+        <select name="status" class="status-select" onchange="document.getElementById('filter-form').submit()">
+          <option value="">Tous</option>
+          <option value="SCHEDULED" {% if request.GET.status == 'SCHEDULED' %}selected{% endif %}>Programmé</option>
+          <option value="DONE" {% if request.GET.status == 'DONE' %}selected{% endif %}>Terminé</option>
+          <option value="CANCELLED" {% if request.GET.status == 'CANCELLED' %}selected{% endif %}>Annulé</option>
+        </select>
+      </form>
+
+    </div>
+  </div>
+
+  <div class="table-wrapper">
+    <table class="rv-table">
+      <thead>
+        <tr>
+          <th>Date &amp; Heure</th>
+          <th>Patient</th>
+          <th>Médecin</th>
+          <th>Motif</th>
+          <th>Statut</th>
+          <th class="actions-col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if appointments %}
+          {% for appt in appointments %}
+            <tr>
+              <td>{{ appt.date|date:"d/m/Y" }} – {{ appt.time|time:"H:i" }}</td>
+              <td>{{ appt.patient }}</td>
+              <td>{{ appt.doctor.get_full_name|default:appt.doctor.username }}</td>
+              <td>{{ appt.reason }}</td>
+              <td>
+                {% if appt.status == 'SCHEDULED' %}
+                  <span class="badge badge-scheduled">Programmé</span>
+                {% elif appt.status == 'DONE' %}
+                  <span class="badge badge-done">Terminé</span>
+                {% elif appt.status == 'CANCELLED' %}
+                  <span class="badge badge-cancelled">Annulé</span>
+                {% endif %}
+              </td>
+              <td class="actions-col">
+                <div class="action-btns">
+
+                  <!-- Programmé -->
+                  <a href="{% url 'appointments:change_status' appt.pk 'SCHEDULED' %}"
+                     class="action-btn action-scheduled"
+                     title="Marquer comme programmé">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="10"/>
+                      <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                  </a>
+
+                  <!-- Annulé -->
+                  <a href="{% url 'appointments:change_status' appt.pk 'CANCELLED' %}"
+                     class="action-btn action-cancelled"
+                     title="Annuler"
+                     onclick="return confirm('Annuler ce rendez-vous ?')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="10"/>
+                      <line x1="15" y1="9" x2="9" y2="15"/>
+                      <line x1="9" y1="9" x2="15" y2="15"/>
+                    </svg>
+                  </a>
+
+                  <!-- Terminé -->
+                  <a href="{% url 'appointments:change_status' appt.pk 'DONE' %}"
+                     class="action-btn action-done"
+                     title="Marquer comme terminé">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12"/>
+                    </svg>
+                  </a>
+
+                  <!-- ✅ زر الحذف - للطبيب فقط -->
+                  <form method="POST"
+                        action="{% url 'appointments:delete' appt.pk %}"
+                        style="display:inline; margin:0; padding:0;"
+                        onsubmit="return confirm('Supprimer ce rendez-vous définitivement ?')">
+                    {% csrf_token %}
+                    <button type="submit"
+                            class="action-btn action-delete"
+                            title="Supprimer">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                           stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="3 6 5 6 21 6"/>
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                        <path d="M10 11v6"/>
+                        <path d="M14 11v6"/>
+                        <path d="M9 6V4h6v2"/>
+                      </svg>
+                    </button>
+                  </form>
+
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        {% else %}
+          <tr class="empty-row">
+            <td colspan="6">Aucun rendez-vous trouvé pour cette date.</td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}

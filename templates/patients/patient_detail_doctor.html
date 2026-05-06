@@ -1,0 +1,416 @@
+{% extends "base_doctor.html" %}
+{% load static %}
+
+{% block title %}Dossier patient{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'medpro/css/patient_detail.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<style>
+/* ===== Records ===== */
+.records-container { display: flex; flex-direction: column; gap: 12px; padding: 12px 0; }
+
+.record-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    transition: box-shadow 0.15s;
+}
+.record-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.07); }
+
+.record-icon {
+    width: 38px; height: 38px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+}
+.icon-consultation { background: #eff6ff; }
+.icon-radiography  { background: #f5f3ff; }
+.icon-blood_test   { background: #fef2f2; }
+.icon-prescription { background: #f0fdf4; }
+.icon-other        { background: #f9fafb; }
+
+.record-body { flex: 1; }
+.record-header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+.record-title { font-weight: 600; font-size: 15px; color: #111827; }
+.record-badge {
+    font-size: 11px; padding: 2px 10px; border-radius: 999px;
+    background: #f3f4f6; color: #6b7280; font-weight: 500;
+}
+.record-meta { font-size: 12px; color: #9ca3af; margin-bottom: 8px; }
+.record-description { font-size: 13px; color: #374151; margin-bottom: 8px; }
+.record-attachment {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px; color: #2563eb; text-decoration: none;
+}
+.record-attachment:hover { text-decoration: underline; }
+
+.record-actions { display: flex; gap: 6px; flex-shrink: 0; }
+.btn-record-edit, .btn-record-delete {
+    width: 30px; height: 30px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1.5px solid #e5e7eb; background: white;
+    cursor: pointer; transition: all 0.15s; text-decoration: none;
+}
+.btn-record-edit { color: #6b7280; }
+.btn-record-edit:hover { border-color: #2563eb; color: #2563eb; background: #eff6ff; }
+.btn-record-delete { color: #9ca3af; }
+.btn-record-delete:hover { border-color: #ef4444; color: #ef4444; background: #fef2f2; }
+
+/* ===== Tabs ===== */
+.tabs {
+    display: flex; gap: 6px; flex-wrap: wrap;
+    padding: 12px 0 8px; border-bottom: 1px solid #f3f4f6; margin-bottom: 4px;
+}
+.tab {
+    padding: 6px 14px; border-radius: 999px; font-size: 13px;
+    border: none; background: transparent; cursor: pointer;
+    color: #6b7280; font-weight: 500; transition: all 0.15s;
+}
+.tab:hover { background: #f3f4f6; }
+.tab.active { background: #2563eb; color: white; }
+.tab .tab-count {
+    display: inline-block; background: rgba(255,255,255,0.3);
+    border-radius: 999px; padding: 0 6px; font-size: 11px; margin-left: 4px;
+}
+.tab:not(.active) .tab-count { background: #e5e7eb; color: #6b7280; }
+
+/* Empty state */
+.empty-state { text-align: center; padding: 40px 20px; }
+.empty-state .icon-placeholder { font-size: 36px; margin-bottom: 10px; opacity: 0.4; }
+.empty-state .muted { font-size: 15px; font-weight: 600; color: #374151; margin: 0 0 4px; }
+.empty-state .hint { font-size: 13px; color: #9ca3af; margin-bottom: 14px; }
+.summary-count { font-weight: 600; color: #374151; }
+</style>
+
+<!-- بطاقة المريض -->
+<div class="patient-wrapper">
+    <div class="patient-top">
+        <div class="avatar big">
+            {% if patient.photo %}
+                <img src="{{ patient.photo.url }}" alt="{{ patient.first_name }}">
+            {% else %}
+                <span>{{ patient.first_name|first }}{{ patient.last_name|first }}</span>
+            {% endif %}
+        </div>
+        <div class="info">
+            <h1>{{ patient.first_name }} {{ patient.last_name }}</h1>
+            <p class="line">
+                {% if patient.gender == "M" %}Homme{% else %}Femme{% endif %}
+                {% if patient.date_of_birth %} · Né(e) le {{ patient.date_of_birth }}{% endif %}
+                {% if patient.blood_group %} · <span class="blood">{{ patient.blood_group }}</span>{% endif %}
+            </p>
+        </div>
+        <div style="margin-left:auto;">
+            <a href="{% url 'patients:edit' patient.pk %}" class="btn-edit">✏️ Modifier le profil</a>
+        </div>
+    </div>
+
+    <div class="patient-divider"></div>
+
+    <div class="patient-bottom">
+        {% if patient.phone %}
+        <div class="contact-item">
+            <span class="contact-icon">📞</span>
+            <span class="contact-label">Téléphone :</span>
+            <span class="contact-value">{{ patient.phone }}</span>
+        </div>
+        {% endif %}
+        {% if patient.email %}
+        <div class="contact-item">
+            <span class="contact-icon">✉️</span>
+            <span class="contact-label">Email :</span>
+            <span class="contact-value">{{ patient.email }}</span>
+        </div>
+        {% endif %}
+        {% if patient.address %}
+        <div class="contact-item">
+            <span class="contact-icon">📍</span>
+            <span class="contact-label">Adresse :</span>
+            <span class="contact-value">{{ patient.address }}</span>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<section class="patient-content">
+
+    <!-- العمود الأيسر -->
+    <div class="column">
+
+        <!-- Rendez-vous -->
+        <div class="box card-shadow">
+            <div class="box-header">
+                <div class="box-title-with-icon">
+                    <span class="icon-pill blue">📅</span>
+                    <h2>Rendez-vous</h2>
+                </div>
+                <span class="badge-light">{{ rdv_count|default:"0" }}</span>
+            </div>
+            <div class="rdv-body">
+                {% if rdv_count %}
+                    <p class="muted">Ce patient a {{ rdv_count }} rendez-vous au total.</p>
+                    {% if rdv_today %}
+                        <p class="hint">Il y a {{ rdv_today }} rendez-vous prévu(s) aujourd'hui.</p>
+                    {% else %}
+                        <p class="hint">Aucun rendez-vous prévu aujourd'hui.</p>
+                    {% endif %}
+                {% else %}
+                    <div class="rdv-empty-icon">📅</div>
+                    <p class="muted">Aucun rendez-vous</p>
+                    <p class="hint">Aucune consultation prévue.</p>
+                {% endif %}
+                <a href="{% url 'appointments:create_for_patient' patient.pk %}" class="btn-primary small">
+                    + Nouveau rendez-vous
+                </a>
+            </div>
+        </div>
+
+        <!-- Résumé dossier -->
+        <div class="box card-shadow">
+            <h2 class="box-title-upper">RÉSUMÉ DOSSIER</h2>
+            <ul class="summary-list">
+                <li>
+                    <div class="summary-left">
+                        <span class="summary-icon bg-blue">🩺</span>
+                        <span>Consultation</span>
+                    </div>
+                    <span class="summary-count">{{ consultations|length }}</span>
+                </li>
+                <li>
+                    <div class="summary-left">
+                        <span class="summary-icon bg-purple">📡</span>
+                        <span>Radiographie</span>
+                    </div>
+                    <span class="summary-count">{{ radiographies|length }}</span>
+                </li>
+                <li>
+                    <div class="summary-left">
+                        <span class="summary-icon bg-red">💉</span>
+                        <span>Bilan sanguin</span>
+                    </div>
+                    <span class="summary-count">{{ bilans|length }}</span>
+                </li>
+                <li>
+                    <div class="summary-left">
+                        <span class="summary-icon bg-green">📄</span>
+                        <span>Ordonnance</span>
+                    </div>
+                    <span class="summary-count">{{ ordonnances|length }}</span>
+                </li>
+                <li>
+                    <div class="summary-left">
+                        <span class="summary-icon bg-gray">📁</span>
+                        <span>Autre</span>
+                    </div>
+                    <span class="summary-count">{{ autres|length }}</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- العمود الأيمن -->
+    <div class="column">
+        <div class="box card-shadow">
+            <div class="box-header">
+                <h2>Dossier Médical</h2>
+                <a href="{% url 'patients:add_record' patient.pk %}" class="btn-primary small">+ Ajouter un acte</a>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab active" onclick="filterRecords('all', this)">
+                    Tous <span class="tab-count">{{ total_records }}</span>
+                </button>
+                <button class="tab" onclick="filterRecords('consultation', this)">
+                    Consultations <span class="tab-count">{{ consultations|length }}</span>
+                </button>
+                <button class="tab" onclick="filterRecords('radiography', this)">
+                    Radiographies <span class="tab-count">{{ radiographies|length }}</span>
+                </button>
+                <button class="tab" onclick="filterRecords('blood_test', this)">
+                    Bilans sanguins <span class="tab-count">{{ bilans|length }}</span>
+                </button>
+                <button class="tab" onclick="filterRecords('prescription', this)">
+                    Ordonnances <span class="tab-count">{{ ordonnances|length }}</span>
+                </button>
+                <button class="tab" onclick="filterRecords('other', this)">
+                    Autres <span class="tab-count">{{ autres|length }}</span>
+                </button>
+            </div>
+
+            <!-- Records List -->
+            <div class="records-container" id="records-list">
+
+                {% for record in consultations %}
+                <div class="record-card" data-category="consultation">
+                    <div class="record-icon icon-consultation">🩺</div>
+                    <div class="record-body">
+                        <div class="record-header">
+                            <span class="record-title">{{ record.title }}</span>
+                            <span class="record-badge">Consultation</span>
+                        </div>
+                        <div class="record-meta">🕐 {{ record.date|date:"d M Y à H:i" }}</div>
+                        {% if record.description %}<div class="record-description">{{ record.description }}</div>{% endif %}
+                        {% if record.attachment %}<a href="{{ record.attachment.url }}" target="_blank" class="record-attachment">📎 Voir le fichier</a>{% endif %}
+                    </div>
+                    <div class="record-actions">
+                        <a href="{% url 'patients:record_edit' patient.pk record.pk %}" class="btn-record-edit" title="Modifier">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                        </a>
+                        <form method="POST" action="{% url 'patients:record_delete' patient.pk record.pk %}" style="margin:0;" onsubmit="return confirm('Supprimer cet acte ?')">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-record-delete" title="Supprimer">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+
+                {% for record in radiographies %}
+                <div class="record-card" data-category="radiography">
+                    <div class="record-icon icon-radiography">📡</div>
+                    <div class="record-body">
+                        <div class="record-header">
+                            <span class="record-title">{{ record.title }}</span>
+                            <span class="record-badge">Radiographie</span>
+                        </div>
+                        <div class="record-meta">🕐 {{ record.date|date:"d M Y à H:i" }}</div>
+                        {% if record.description %}<div class="record-description">{{ record.description }}</div>{% endif %}
+                        {% if record.attachment %}<a href="{{ record.attachment.url }}" target="_blank" class="record-attachment">📎 Voir le fichier</a>{% endif %}
+                    </div>
+                    <div class="record-actions">
+                        <a href="{% url 'patients:record_edit' patient.pk record.pk %}" class="btn-record-edit" title="Modifier">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                        </a>
+                        <form method="POST" action="{% url 'patients:record_delete' patient.pk record.pk %}" style="margin:0;" onsubmit="return confirm('Supprimer cet acte ?')">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-record-delete" title="Supprimer">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+
+                {% for record in bilans %}
+                <div class="record-card" data-category="blood_test">
+                    <div class="record-icon icon-blood_test">💉</div>
+                    <div class="record-body">
+                        <div class="record-header">
+                            <span class="record-title">{{ record.title }}</span>
+                            <span class="record-badge">Bilan sanguin</span>
+                        </div>
+                        <div class="record-meta">🕐 {{ record.date|date:"d M Y à H:i" }}</div>
+                        {% if record.description %}<div class="record-description">{{ record.description }}</div>{% endif %}
+                        {% if record.attachment %}<a href="{{ record.attachment.url }}" target="_blank" class="record-attachment">📎 Voir le fichier</a>{% endif %}
+                    </div>
+                    <div class="record-actions">
+                        <a href="{% url 'patients:record_edit' patient.pk record.pk %}" class="btn-record-edit" title="Modifier">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                        </a>
+                        <form method="POST" action="{% url 'patients:record_delete' patient.pk record.pk %}" style="margin:0;" onsubmit="return confirm('Supprimer cet acte ?')">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-record-delete" title="Supprimer">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+
+                {% for record in ordonnances %}
+                <div class="record-card" data-category="prescription">
+                    <div class="record-icon icon-prescription">📄</div>
+                    <div class="record-body">
+                        <div class="record-header">
+                            <span class="record-title">{{ record.title }}</span>
+                            <span class="record-badge">Ordonnance</span>
+                        </div>
+                        <div class="record-meta">🕐 {{ record.date|date:"d M Y à H:i" }}</div>
+                        {% if record.description %}<div class="record-description">{{ record.description }}</div>{% endif %}
+                        {% if record.attachment %}<a href="{{ record.attachment.url }}" target="_blank" class="record-attachment">📎 Voir le fichier</a>{% endif %}
+                    </div>
+                    <div class="record-actions">
+                        <a href="{% url 'patients:record_edit' patient.pk record.pk %}" class="btn-record-edit" title="Modifier">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                        </a>
+                        <form method="POST" action="{% url 'patients:record_delete' patient.pk record.pk %}" style="margin:0;" onsubmit="return confirm('Supprimer cet acte ?')">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-record-delete" title="Supprimer">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+
+                {% for record in autres %}
+                <div class="record-card" data-category="other">
+                    <div class="record-icon icon-other">📁</div>
+                    <div class="record-body">
+                        <div class="record-header">
+                            <span class="record-title">{{ record.title }}</span>
+                            <span class="record-badge">Autre</span>
+                        </div>
+                        <div class="record-meta">🕐 {{ record.date|date:"d M Y à H:i" }}</div>
+                        {% if record.description %}<div class="record-description">{{ record.description }}</div>{% endif %}
+                        {% if record.attachment %}<a href="{{ record.attachment.url }}" target="_blank" class="record-attachment">📎 Voir le fichier</a>{% endif %}
+                    </div>
+                    <div class="record-actions">
+                        <a href="{% url 'patients:record_edit' patient.pk record.pk %}" class="btn-record-edit" title="Modifier">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                        </a>
+                        <form method="POST" action="{% url 'patients:record_delete' patient.pk record.pk %}" style="margin:0;" onsubmit="return confirm('Supprimer cet acte ?')">
+                            {% csrf_token %}
+                            <button type="submit" class="btn-record-delete" title="Supprimer">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+
+                {% if not consultations and not radiographies and not bilans and not ordonnances and not autres %}
+                <div class="empty-state" id="empty-state">
+                    <div class="icon-placeholder">📋</div>
+                    <p class="muted">Aucun acte médical</p>
+                    <p class="hint">Aucun acte médical n'a encore été enregistré pour ce patient.</p>
+                    <a href="{% url 'patients:add_record' patient.pk %}" class="btn-outline">+ Ajouter le premier acte</a>
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+function filterRecords(category, btn) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+
+    const cards = document.querySelectorAll('.record-card');
+    let visible = 0;
+    cards.forEach(card => {
+        if (category === 'all' || card.dataset.category === category) {
+            card.style.display = 'flex';
+            visible++;
+        } else {
+            card.style.display = 'none';
+        }
+    });
+
+    const empty = document.getElementById('empty-state');
+    if (empty) empty.style.display = visible === 0 ? 'block' : 'none';
+}
+</script>
+
+{% endblock %}

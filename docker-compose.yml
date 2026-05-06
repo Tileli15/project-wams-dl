@@ -1,0 +1,173 @@
+version: '3.8'
+
+networks:
+  web:
+    driver: overlay
+    attachable: true
+  internal:
+    driver: overlay
+    attachable: true
+
+volumes:
+  postgres_data:
+  consul_data:
+  # ===== الإصلاح: حذفنا volume static_files =====
+  # المشكلة: الـ volume الفارغ كان يغطي على staticfiles داخل الـ image
+  # الحل: WhiteNoise يخدم الملفات مباشرة من داخل الـ image بدون volume
+
+services:
+
+  consul:
+    image: hashicorp/consul:1.17
+    command:
+      - "consul"
+      - "agent"
+      - "-server"
+      - "-bootstrap-expect=1"
+      - "-ui"
+      - "-client=0.0.0.0"
+      - "-bind={{ GetPrivateInterfaces | include \"network\" \"10.0.0.0/8\" | attr \"address\" }}"
+      - "-data-dir=/consul/data"
+    ports:
+      - "8500:8500"
+    volumes:
+      - consul_data:/consul/data
+      - ./consul/config:/consul/config
+    networks:
+      - web
+      - internal
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+      restart_policy:
+        condition: on-failure
+    healthcheck:
+      test: ["CMD", "consul", "members"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  traefik:
+    image: traefik:v3.0
+    command:
+      - "--api.dashboard=true"
+      - "--api.insecure=true"
+      - "--providers.swarm=true"
+      - "--providers.swarm.exposedbydefault=false"
+      - "--providers.swarm.network=ai_analysis_stack_web"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.websecure.address=:443"
+      - "--log.level=DEBUG"
+      - "--accesslog=true"
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8080:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - web
+      - internal
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+      restart_policy:
+        condition: on-failure
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.dashboard.rule=Host(`traefik.localhost`)"
+      - "traefik.http.routers.dashboard.service=api@internal"
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ai_analysis_db
+      POSTGRES_USER: django_user
+      POSTGRES_PASSWORD: StrongPassword123!
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - internal
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U django_user -d ai_analysis_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  migrate:
+    image: ai_analysis:latest
+    command: python manage.py migrate
+    environment:
+      - DATABASE_URL=postgresql://django_user:StrongPassword123!@db:5432/ai_analysis_db
+      - DJANGO_SETTINGS_MODULE=project1.settings
+      - SECRET_KEY=${DJANGO_SECRET_KEY:-your-secret-key-here-change-in-production}
+      - DEBUG=True
+      - ALLOWED_HOSTS=*
+    networks:
+      - internal
+    depends_on:
+      - db
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        max_attempts: 3
+
+  ai_analysis:
+    image: ai_analysis:latest
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://django_user:StrongPassword123!@db:5432/ai_analysis_db
+      - DJANGO_SETTINGS_MODULE=project1.settings
+      - SECRET_KEY=${DJANGO_SECRET_KEY:-your-secret-key-here-change-in-production}
+      - DEBUG=True
+      - ALLOWED_HOSTS=*
+    # ===== الإصلاح: حذفنا volumes static_files من هنا =====
+    # لا يوجد volume يغطي على /app/staticfiles
+    networks:
+      - web
+      - internal
+    depends_on:
+      - db
+    deploy:
+      replicas: 5
+      update_config:
+        parallelism: 2
+        delay: 10s
+        failure_action: rollback
+        order: start-first
+      rollback_config:
+        parallelism: 1
+        delay: 5s
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=ai_analysis_stack_web"
+      - "traefik.http.routers.ai_analysis.rule=PathPrefix(`/ai_analysis/`) || PathPrefix(`/admin/`) || PathPrefix(`/static/`)"
+      - "traefik.http.routers.ai_analysis.entrypoints=web"
+      - "traefik.http.services.ai_analysis.loadbalancer.server.port=8000"
+      - "traefik.http.services.ai_analysis.loadbalancer.sticky.cookie=true"
+      - "traefik.http.services.ai_analysis.loadbalancer.sticky.cookie.name=ai_session"
+
+  # ===== الإصلاح: حذفنا nginx_static =====
+  # WhiteNoise يتولى خدمة الملفات الثابتة مباشرة من Django
+  # لا حاجة لـ Nginx منفصل

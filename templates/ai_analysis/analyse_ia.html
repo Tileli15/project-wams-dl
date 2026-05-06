@@ -1,0 +1,696 @@
+{% extends "base_doctor.html" %}
+{% load static %}
+
+{% block title %}Analyse IA{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue:       #2563eb;
+    --blue-light: #eff6ff;
+    --blue-mid:   #dbeafe;
+    --green:      #16a34a;
+    --green-bg:   #f0fdf4;
+    --green-bd:   #bbf7d0;
+    --red:        #dc2626;
+    --red-bg:     #fef2f2;
+    --red-bd:     #fecaca;
+    --amber:      #d97706;
+    --amber-bg:   #fffbeb;
+    --amber-bd:   #fde68a;
+    --gray-50:    #f9fafb;
+    --gray-100:   #f3f4f6;
+    --gray-200:   #e5e7eb;
+    --gray-400:   #9ca3af;
+    --gray-500:   #6b7280;
+    --gray-700:   #374151;
+    --gray-900:   #111827;
+    --shadow-sm:  0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+    --shadow-md:  0 4px 16px rgba(0,0,0,.08);
+    --shadow-blue:0 4px 20px rgba(37,99,235,.25);
+    --radius:     16px;
+    --font:       'DM Sans', sans-serif;
+    --mono:       'DM Mono', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font); }
+
+  /* ── Page layout ── */
+  .ai-page { display: flex; flex-direction: column; gap: 20px; }
+
+  /* ── Header ── */
+  .ai-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .ai-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--blue-light);
+    color: var(--blue);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+
+  .ai-badge span {
+    width: 6px; height: 6px;
+    background: var(--blue);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: .5; transform: scale(.8); }
+  }
+
+  .ai-title {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--gray-900);
+    letter-spacing: -.5px;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+
+  .ai-subtitle { color: var(--gray-500); font-size: 14px; line-height: 1.6; }
+
+  /* ── Warning ── */
+  .ai-warning {
+    background: var(--amber-bg);
+    border: 1px solid var(--amber-bd);
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 13px;
+    color: #78350f;
+  }
+
+  .ai-warning svg { flex-shrink: 0; margin-top: 1px; }
+
+  /* ── Main grid ── */
+  .ai-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  /* ── Card ── */
+  .ai-card {
+    background: #fff;
+    border-radius: var(--radius);
+    border: 1px solid var(--gray-200);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+
+  .ai-card-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--gray-100);
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--gray-900);
+    background: var(--gray-50);
+  }
+
+  .ai-card-header svg { color: var(--blue); }
+  .ai-card-body { padding: 20px; }
+
+  /* ── Drop zone ── */
+  .drop-zone {
+    border: 2px dashed var(--gray-200);
+    border-radius: 12px;
+    padding: 36px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .2s, background .2s;
+    background: var(--gray-50);
+    position: relative;
+  }
+
+  .drop-zone:hover, .drop-zone.dragover {
+    border-color: var(--blue);
+    background: var(--blue-light);
+  }
+
+  .drop-icon {
+    width: 52px; height: 52px;
+    background: var(--blue-light);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 14px;
+    color: var(--blue);
+    transition: transform .2s;
+  }
+
+  .drop-zone:hover .drop-icon { transform: translateY(-3px); }
+
+  .drop-zone h3 { font-size: 14px; font-weight: 600; color: var(--gray-900); margin-bottom: 4px; }
+  .drop-zone p  { font-size: 13px; color: var(--gray-500); margin-bottom: 14px; }
+
+  .btn-choose {
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--font);
+    transition: background .15s, transform .1s;
+  }
+
+  .btn-choose:hover { background: #1d4ed8; transform: translateY(-1px); }
+
+  .drop-hint { font-size: 11px; color: var(--gray-400); margin-top: 10px; font-family: var(--mono); }
+
+  /* ── Preview ── */
+  .preview-wrap {
+    display: none;
+    margin-top: 14px;
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--gray-200);
+  }
+
+  .preview-wrap img { width: 100%; display: block; max-height: 280px; object-fit: cover; }
+
+  .preview-badge {
+    position: absolute;
+    top: 8px; left: 8px;
+    background: rgba(0,0,0,.55);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 6px;
+    backdrop-filter: blur(4px);
+  }
+
+  /* ── Analyse button ── */
+  .btn-analyse {
+    width: 100%;
+    margin-top: 14px;
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 13px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: var(--font);
+    box-shadow: var(--shadow-blue);
+    transition: background .2s, transform .15s, box-shadow .2s;
+    display: none;
+    letter-spacing: .2px;
+  }
+
+  .btn-analyse:hover:not(:disabled) { background: #1d4ed8; transform: translateY(-1px); }
+  .btn-analyse:disabled { background: #93c5fd; cursor: not-allowed; box-shadow: none; }
+
+  /* ── Result: empty state ── */
+  .result-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 56px 20px;
+    text-align: center;
+    color: var(--gray-400);
+  }
+
+  .result-empty-icon {
+    width: 60px; height: 60px;
+    background: var(--gray-100);
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 14px;
+  }
+
+  .result-empty h3 { font-size: 14px; font-weight: 600; color: var(--gray-700); margin-bottom: 6px; }
+  .result-empty p  { font-size: 13px; line-height: 1.6; max-width: 220px; }
+
+  /* ── Result: content ── */
+  .result-content { display: none; }
+
+  /* Big diagnosis badge */
+  .diag-badge {
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .diag-badge.normal   { background: var(--green-bg); border: 1px solid var(--green-bd); }
+  .diag-badge.anomalie { background: var(--red-bg);   border: 1px solid var(--red-bd); }
+
+  .diag-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 22px;
+  }
+
+  .normal   .diag-icon { background: #dcfce7; }
+  .anomalie .diag-icon { background: #fee2e2; }
+
+  .diag-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .normal   .diag-title { color: var(--green); }
+  .anomalie .diag-title { color: var(--red); }
+
+  .diag-msg { font-size: 13px; color: var(--gray-700); line-height: 1.6; }
+
+  /* Confidence meter */
+  .conf-section { margin-bottom: 16px; }
+
+  .conf-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gray-500);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    margin-bottom: 8px;
+  }
+
+  .conf-value {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--gray-900);
+  }
+
+  .conf-bar {
+    height: 8px;
+    background: var(--gray-100);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .conf-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width .7s cubic-bezier(.4,0,.2,1);
+    width: 0%;
+  }
+
+  .normal   .conf-fill { background: linear-gradient(90deg, #4ade80, #16a34a); }
+  .anomalie .conf-fill { background: linear-gradient(90deg, #f87171, #dc2626); }
+
+  /* All classes breakdown */
+  .breakdown-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .6px;
+    color: var(--gray-400);
+    margin-bottom: 10px;
+  }
+
+  .breakdown-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+
+  .breakdown-name { width: 90px; color: var(--gray-700); font-weight: 500; flex-shrink: 0; }
+
+  .breakdown-bar-wrap {
+    flex: 1;
+    height: 6px;
+    background: var(--gray-100);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .breakdown-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--blue);
+    transition: width .7s cubic-bezier(.4,0,.2,1);
+  }
+
+  .breakdown-pct {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--gray-500);
+    width: 42px;
+    text-align: right;
+  }
+
+  /* Divider */
+  .divider { border: none; border-top: 1px solid var(--gray-100); margin: 14px 0; }
+
+  /* ── Tips ── */
+  .tips-card {
+    background: #fff;
+    border-radius: var(--radius);
+    border: 1px solid var(--gray-200);
+    padding: 18px 22px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .tips-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .tips-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+    color: var(--gray-400);
+  }
+
+  .tips-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+  }
+
+  .tip-item {
+    background: var(--gray-50);
+    border: 1px solid var(--gray-100);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 12px;
+    color: var(--gray-700);
+    line-height: 1.5;
+  }
+
+  .tip-num {
+    width: 20px; height: 20px;
+    background: var(--blue-light);
+    color: var(--blue);
+    border-radius: 6px;
+    font-size: 10px;
+    font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 8px;
+  }
+
+  /* ── Spinner ── */
+  .spinner {
+    display: inline-block;
+    width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Responsive ── */
+  @media (max-width: 900px) {
+    .ai-grid { grid-template-columns: 1fr; }
+    .tips-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="ai-page">
+
+  <!-- Header -->
+  <div class="ai-header">
+    <div class="ai-title-wrap">
+      <div class="ai-badge">
+        <span></span> IA Active
+      </div>
+      <h1 class="ai-title">Analyse IA — Radiographie Thoracique</h1>
+      <p class="ai-subtitle">Importez une radiographie et l'IA analyse si le patient présente des anomalies pulmonaires.</p>
+    </div>
+  </div>
+
+  <!-- Warning -->
+  <div class="ai-warning">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+    </svg>
+    <span>Cet outil est un <strong>aide à la décision médicale</strong> basé sur l'intelligence artificielle. Il ne remplace pas un diagnostic professionnel.</span>
+  </div>
+
+  <!-- Grid -->
+  <div class="ai-grid">
+
+    <!-- Import card -->
+    <div class="ai-card">
+      <div class="ai-card-header">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/>
+          <polyline points="21 15 16 10 5 21"/>
+        </svg>
+        Importer la radiographie
+      </div>
+      <div class="ai-card-body">
+
+        <div class="drop-zone" id="dropZone" onclick="document.getElementById('imageInput').click()">
+          <div class="drop-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/>
+              <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
+            </svg>
+          </div>
+          <h3>Glissez l'image ici</h3>
+          <p>ou cliquez pour sélectionner un fichier</p>
+          <button class="btn-choose" onclick="event.stopPropagation(); document.getElementById('imageInput').click()">
+            Choisir une image
+          </button>
+          <div class="drop-hint">JPG · PNG · WEBP · max 10 Mo</div>
+        </div>
+
+        <input type="file" id="imageInput" accept="image/*" style="display:none">
+
+        <div class="preview-wrap" id="previewWrap">
+          <img id="previewImg" src="" alt="Preview">
+          <div class="preview-badge" id="previewBadge"></div>
+        </div>
+
+        <button class="btn-analyse" id="btnAnalyse" onclick="analyseImage()">
+          Analyser avec l'IA
+        </button>
+
+      </div>
+    </div>
+
+    <!-- Result card -->
+    <div class="ai-card">
+      <div class="ai-card-header">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+        </svg>
+        Résultat de l'analyse IA
+      </div>
+      <div class="ai-card-body">
+
+        <!-- Empty state -->
+        <div class="result-empty" id="resultEmpty">
+          <div class="result-empty-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            </svg>
+          </div>
+          <h3>En attente d'une image</h3>
+          <p>Importez une radiographie thoracique et cliquez sur "Analyser" pour obtenir le résultat IA.</p>
+        </div>
+
+        <!-- Result content -->
+        <div class="result-content" id="resultContent">
+
+          <!-- Diagnosis badge -->
+          <div class="diag-badge" id="diagBadge">
+            <div class="diag-icon" id="diagIcon"></div>
+            <div class="diag-body">
+              <div class="diag-title" id="diagTitle"></div>
+              <div class="diag-msg" id="diagMsg"></div>
+            </div>
+          </div>
+
+          <!-- Confidence -->
+          <div class="conf-section" id="confSection">
+            <div class="conf-label">
+              <span>Confiance du modèle</span>
+              <span class="conf-value" id="confValue">0%</span>
+            </div>
+            <div class="conf-bar">
+              <div class="conf-fill" id="confFill"></div>
+            </div>
+          </div>
+
+          <hr class="divider">
+
+          <!-- Breakdown -->
+          <div class="breakdown-title">Détail par classe</div>
+          <div id="breakdownList"></div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Tips -->
+  <div class="tips-card">
+    <div class="tips-header">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      <div class="tips-title">Conseils pour une meilleure analyse</div>
+    </div>
+    <div class="tips-grid">
+      <div class="tip-item"><div class="tip-num">1</div>Utilisez une image haute résolution</div>
+      <div class="tip-item"><div class="tip-num">2</div>Radiographie face (PA) de préférence</div>
+      <div class="tip-item"><div class="tip-num">3</div>Évitez les images floues ou de mauvaise qualité</div>
+      <div class="tip-item"><div class="tip-num">4</div>Fonctionne mieux sur des clichés numériques (DICOM)</div>
+      <div class="tip-item"><div class="tip-num">5</div>Vérifiez que l'image est orientée correctement</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const dropZone       = document.getElementById('dropZone');
+const imageInput     = document.getElementById('imageInput');
+const previewWrap    = document.getElementById('previewWrap');
+const previewImg     = document.getElementById('previewImg');
+const previewBadge   = document.getElementById('previewBadge');
+const btnAnalyse     = document.getElementById('btnAnalyse');
+
+let selectedFile = null;
+
+// ── Drag & Drop ──
+dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+dropZone.addEventListener('drop', (e) => {
+  e.preventDefault();
+  dropZone.classList.remove('dragover');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) handleFile(file);
+});
+
+imageInput.addEventListener('change', (e) => {
+  if (e.target.files[0]) handleFile(e.target.files[0]);
+});
+
+function handleFile(file) {
+  selectedFile = file;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    previewImg.src = e.target.result;
+    previewBadge.textContent = file.name;
+    previewWrap.style.display = 'block';
+    btnAnalyse.style.display  = 'block';
+
+    // reset result
+    document.getElementById('resultEmpty').style.display   = 'flex';
+    document.getElementById('resultContent').style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+}
+
+// ── Analyse ──
+function analyseImage() {
+  if (!selectedFile) return;
+
+  btnAnalyse.disabled = true;
+  btnAnalyse.innerHTML = '<span class="spinner"></span>Analyse en cours…';
+
+  const formData = new FormData();
+  formData.append('image', selectedFile);
+
+  fetch("{% url 'ai_analysis:analyse_image' %}", {
+    method: 'POST',
+    body: formData,
+    headers: { 'X-CSRFToken': '{{ csrf_token }}' }
+  })
+  .then(r => r.json())
+  .then(data => {
+    btnAnalyse.disabled = false;
+    btnAnalyse.innerHTML = 'Analyser avec l\'IA';
+    if (data.success) showResult(data);
+    else alert('Erreur : ' + data.error);
+  })
+  .catch(() => {
+    btnAnalyse.disabled = false;
+    btnAnalyse.innerHTML = 'Analyser avec l\'IA';
+    alert('Erreur de connexion');
+  });
+}
+
+// ── Show result ──
+function showResult(data) {
+  document.getElementById('resultEmpty').style.display   = 'none';
+  document.getElementById('resultContent').style.display = 'block';
+
+  const isNormal = data.status === 'normal';
+
+  // Diagnosis badge
+  const badge = document.getElementById('diagBadge');
+  badge.className = 'diag-badge ' + data.status;
+
+  document.getElementById('diagIcon').textContent = isNormal ? '✅' : '⚠️';
+  document.getElementById('diagTitle').textContent = data.status_label;
+  document.getElementById('diagMsg').textContent   = data.status_msg;
+
+  // Confidence
+  const confSection = document.getElementById('confSection');
+  confSection.className = 'conf-section ' + data.status;
+  document.getElementById('confValue').textContent = data.confidence + '%';
+  setTimeout(() => {
+    document.getElementById('confFill').style.width = data.confidence + '%';
+  }, 50);
+
+  // Breakdown
+  const list = document.getElementById('breakdownList');
+  list.innerHTML = '';
+  (data.all_probs || []).forEach(item => {
+    list.innerHTML += `
+      <div class="breakdown-row">
+        <div class="breakdown-name">${item.class}</div>
+        <div class="breakdown-bar-wrap">
+          <div class="breakdown-bar-fill" style="width:${item.confidence}%"></div>
+        </div>
+        <div class="breakdown-pct">${item.confidence}%</div>
+      </div>`;
+  });
+}
+</script>
+{% endblock %}

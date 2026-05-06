@@ -1,0 +1,230 @@
+:root {
+  --primary:       #3b6ef8;
+  --primary-hover: #2a5ce0;
+  --primary-light: #eef2ff;
+
+  --bg-page:   #f4f6fb;
+  --bg-card:   #ffffff;
+
+  --text-title: #111827;
+  --text-body:  #374151;
+  --text-muted: #6b7280;
+  --text-link:  #3b6ef8;
+
+  --border:       #e5e7eb;
+  --border-input: #d1d5db;
+
+  --badge-blue-bg:  #dbeafe;
+  --badge-blue-fg:  #1d4ed8;
+  --badge-green-bg: #d1fae5;
+  --badge-green-fg: #065f46;
+  --badge-gray-bg:  #f3f4f6;
+  --badge-gray-fg:  #374151;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --shadow-card: 0 1px 4px rgba(0,0,0,.07), 0 4px 16px rgba(0,0,0,.05);
+}
+
+/* خلفية منطقة المحتوى (اليمين) */
+.page-content {
+  background: var(--bg-page);
+}
+
+/* Page header */
+.page-header {
+  margin-bottom: 24px;
+}
+.page-header h1 {
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: var(--text-title);
+  margin: 0 0 4px;
+}
+.page-header .subtitle {
+  font-size: .9rem;
+  color: var(--text-muted);
+}
+
+/* Card */
+.appointments-wrapper {
+  background: var(--bg-card);
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.card-shadow {
+  box-shadow: var(--shadow-card);
+}
+
+/* Filters bar */
+.appointments-filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.filter-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* date pill */
+.date-filter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-page);
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius-md);
+  padding: 7px 12px;
+  font-size: .875rem;
+  color: var(--text-body);
+}
+.date-filter .icon {
+  font-size: .95rem;
+  color: var(--text-muted);
+}
+.date-filter input[type="date"] {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: inherit;
+  font-size: .875rem;
+  color: var(--text-body);
+  cursor: pointer;
+}
+
+/* status chip */
+.status-filter {
+  display: flex;
+  gap: 6px;
+}
+.chip {
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: .82rem;
+  font-weight: 500;
+  border: 1px solid var(--border-input);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.chip.active {
+  background: var(--primary-light);
+  border-color: var(--primary-light);
+  color: var(--primary);
+}
+
+/* primary button */
+.filter-right { margin-left:auto; }
+.btn-primary {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:9px 18px;
+  border-radius:var(--radius-md);
+  background:var(--primary);
+  color:#fff;
+  font-size:.875rem;
+  font-weight:600;
+  border:none;
+  cursor:pointer;
+  text-decoration:none;
+  white-space:nowrap;
+  transition:background .15s,box-shadow .15s,transform .1s;
+}
+.btn-primary:hover {
+  background:var(--primary-hover);
+  box-shadow:0 4px 12px rgba(59,110,248,.35);
+  transform:translateY(-1px);
+}
+
+/* table */
+.appointments-table {
+  width:100%;
+  border-collapse:collapse;
+}
+.appointments-table thead tr {
+  background:var(--bg-page);
+}
+.appointments-table th {
+  padding:11px 20px;
+  text-align:left;
+  font-size:.78rem;
+  font-weight:600;
+  color:var(--text-muted);
+  text-transform:uppercase;
+  letter-spacing:.5px;
+  border-bottom:1px solid var(--border);
+}
+.appointments-table td {
+  padding:14px 20px;
+  font-size:.875rem;
+  color:var(--text-body);
+  border-bottom:1px solid var(--border);
+}
+.appointments-table tbody tr:last-child td {
+  border-bottom:none;
+}
+.appointments-table tbody tr:hover {
+  background:#fafbff;
+}
+
+/* cell date */
+.cell-date {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-size:.85rem;
+}
+.cell-date .icon {
+  font-size:.9rem;
+  color:var(--text-muted);
+}
+.cell-date .dot {
+  width:4px;height:4px;border-radius:50%;
+  background:var(--border-input);
+}
+.cell-date .time {
+  color:var(--text-muted);
+  font-size:.82rem;
+}
+
+/* links */
+.cell-patient a {
+  color:var(--text-link);
+  font-weight:500;
+}
+.cell-patient a:hover {
+  color:var(--primary-hover);
+  text-decoration:underline;
+}
+
+/* badges */
+.badge {
+  display:inline-flex;
+  align-items:center;
+  padding:3px 10px;
+  border-radius:20px;
+  font-size:.78rem;
+  font-weight:600;
+}
+.badge-blue{background:var(--badge-blue-bg);color:var(--badge-blue-fg);}
+.badge-green{background:var(--badge-green-bg);color:var(--badge-green-fg);}
+.badge-gray{background:var(--badge-gray-bg);color:var(--badge-gray-fg);}
+
+/* empty state */
+.empty-row {
+  text-align:center;
+  color:var(--text-muted);
+  font-size:.9rem;
+  padding:40px 20px !important;
+}

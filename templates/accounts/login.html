@@ -1,0 +1,62 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>MedPro - Connexion</title>
+    <link rel="stylesheet" href="{% static 'accounts/css/login.css' %}">
+</head>
+<body>
+
+    <!-- ✅ زر إنشاء حساب في الأعلى -->
+    <div style="position: fixed; top: 20px; right: 24px; z-index: 100;">
+        <a href="{% url 'accounts:create_account' %}"
+           style="background: white; color: #2563eb; border: 1.5px solid #2563eb;
+                  border-radius: 999px; padding: 8px 18px; font-size: 13px;
+                  font-weight: 600; text-decoration: none; display: inline-flex;
+                  align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(37,99,235,0.12);
+                  transition: all 0.15s;">
+            + Créer un compte
+        </a>
+    </div>
+
+    <div class="container">
+        <h1>MedPro</h1>
+        <h2>Bienvenue sur MedPro</h2>
+        <p>Sélectionnez votre profil pour accéder au système</p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="roles">
+                <label class="role-card">
+                    <input type="radio" name="role" value="doctor" required>
+                    <h3>Médecin</h3>
+                    <p>Accès complet au dossier médical, gestion des actes et des rendez-vous.</p>
+                </label>
+
+                <label class="role-card">
+                    <input type="radio" name="role" value="secretary" required>
+                    <h3>Secrétaire</h3>
+                    <p>Gestion des rendez-vous et accès aux informations de contact.</p>
+                </label>
+            </div>
+
+            <div class="credentials">
+                <input type="text" name="username" placeholder="Nom d'utilisateur" required>
+                <input type="password" name="password" placeholder="Mot de passe" required>
+            </div>
+
+            {% if error %}
+                <p class="error-msg">{{ error }}</p>
+            {% endif %}
+
+            <button type="submit">Accéder au système</button>
+        </form>
+
+        <div class="footer">
+            Système de gestion médicale sécurisé · MedPro v1.0
+        </div>
+    </div>
+</body>
+</html>
